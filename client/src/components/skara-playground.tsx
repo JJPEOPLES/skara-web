@@ -3,36 +3,32 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
-import { Play, Download, RotateCcw, FileCode, Palette } from "lucide-react";
+import { Play, Download, RotateCcw, FileCode, Palette, ExternalLink } from "lucide-react";
 import { Editor } from "@monaco-editor/react";
-// @ts-ignore - Babel standalone doesn't have types
-import * as Babel from "@babel/standalone";
+import { useToast } from "@/hooks/use-toast";
+import { apiRequest } from "@/lib/queryClient";
 
-// Sample skara-js files
-const sampleFiles = {
+// Sample skara-js files for new projects
+const defaultFiles = {
   "app.ssx": `import { h, useState, useEffect } from 'skara-js';
 
 export function App() {
   const [count, setCount] = useState(0);
-  const [todos, setTodos] = useState([]);
-  const [todoInput, setTodoInput] = useState('');
+  const [message, setMessage] = useState('Welcome to Skara.js!');
 
-  const addTodo = () => {
-    if (todoInput.trim()) {
-      setTodos([...todos, { id: Date.now(), text: todoInput, done: false }]);
-      setTodoInput('');
+  const increment = () => setCount(count + 1);
+  const decrement = () => setCount(count - 1);
+  const reset = () => setCount(0);
+
+  useEffect(() => {
+    if (count > 10) {
+      setMessage('Wow! You are really clicking! 🎉');
+    } else if (count > 5) {
+      setMessage('Nice clicking! Keep going! 🏛️');
+    } else {
+      setMessage('Welcome to Skara.js!');
     }
-  };
-
-  const toggleTodo = (id) => {
-    setTodos(todos.map(todo => 
-      todo.id === id ? { ...todo, done: !todo.done } : todo
-    ));
-  };
-
-  const deleteTodo = (id) => {
-    setTodos(todos.filter(todo => todo.id !== id));
-  };
+  }, [count]);
 
   return (
     <div className="min-h-screen p-8">
@@ -45,76 +41,19 @@ export function App() {
       
       <div className="demo-grid">
         <div className="demo-section glass-card">
-          <h3 className="text-2xl font-bold mb-8 ancient-text">⚡ Counter</h3>
+          <h3 className="text-2xl font-bold mb-8 ancient-text">⚡ Interactive Counter</h3>
+          <p className="message-display">{message}</p>
           <div className="counter-display">{count}</div>
           <div className="button-group">
-            <button 
-              className="neon-button"
-              onClick={() => setCount(count - 1)}
-            >
+            <button className="neon-button" onClick={decrement}>
               ➖ Decrease
             </button>
-            <button 
-              className="neon-button"
-              onClick={() => setCount(count + 1)}
-            >
+            <button className="neon-button" onClick={increment}>
               ➕ Increase
             </button>
-            <button 
-              className="neon-button red"
-              onClick={() => setCount(0)}
-            >
+            <button className="neon-button red" onClick={reset}>
               🔄 Reset
             </button>
-          </div>
-        </div>
-        
-        <div className="demo-section glass-card">
-          <h3 className="text-2xl font-bold mb-8 ancient-text">📝 Todos</h3>
-          <div>
-            <div className="flex gap-4 mb-4">
-              <input
-                type="text"
-                className="todo-input"
-                placeholder="Add a task..."
-                value={todoInput}
-                onChange={(e) => setTodoInput(e.target.value)}
-                onKeyPress={(e) => e.key === 'Enter' && addTodo()}
-                style={{flex: '1'}}
-              />
-              <button className="neon-button" onClick={addTodo}>
-                ➕
-              </button>
-            </div>
-            
-            <div className="todo-list">
-              {todos.map(todo => (
-                <div key={todo.id} className="todo-item">
-                  <span 
-                    onClick={() => toggleTodo(todo.id)}
-                    style={{
-                      flex: '1', 
-                      cursor: 'pointer',
-                      textDecoration: todo.done ? 'line-through' : 'none',
-                      color: todo.done ? 'rgba(255,255,255,0.5)' : 'white'
-                    }}
-                  >
-                    {todo.done ? '✅' : '⭕'} {todo.text}
-                  </span>
-                  <button 
-                    onClick={() => deleteTodo(todo.id)}
-                    style={{
-                      background: 'none',
-                      border: 'none',
-                      color: '#ef4444',
-                      cursor: 'pointer'
-                    }}
-                  >
-                    🗑️
-                  </button>
-                </div>
-              ))}
-            </div>
           </div>
         </div>
       </div>
@@ -213,42 +152,18 @@ body {
   text-shadow: 0 0 20px currentColor;
 }
 
+.message-display {
+  font-size: 1.2rem;
+  margin-bottom: 20px;
+  color: #fbbf24;
+  font-weight: 500;
+}
+
 .button-group {
   display: flex;
   gap: 16px;
   justify-content: center;
   flex-wrap: wrap;
-}
-
-.todo-input {
-  width: 100%;
-  padding: 12px;
-  border-radius: 8px;
-  background: rgba(255, 255, 255, 0.1);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  color: white;
-  backdrop-filter: blur(8px);
-}
-
-.todo-input::placeholder {
-  color: rgba(255, 255, 255, 0.6);
-}
-
-.todo-list {
-  margin-top: 16px;
-  max-height: 160px;
-  overflow-y: auto;
-}
-
-.todo-item {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 8px;
-  background: rgba(255, 255, 255, 0.05);
-  border-radius: 8px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  margin-bottom: 8px;
 }
 
 .demo-grid {
@@ -286,84 +201,99 @@ body {
 };
 
 export default function SkaraPlayground() {
-  const [files, setFiles] = useState(sampleFiles);
+  const [files, setFiles] = useState(defaultFiles);
   const [activeFile, setActiveFile] = useState("app.ssx");
-  const [compiledCode, setCompiledCode] = useState("");
-  const [error, setError] = useState("");
+  const [projectName] = useState(`skara-project-${Date.now()}`);
+  const [serverPort, setServerPort] = useState<number | null>(null);
+  const [serverUrl, setServerUrl] = useState<string>("");
+  const [isStarting, setIsStarting] = useState(false);
   const [isRunning, setIsRunning] = useState(false);
-  const iframeRef = useRef<HTMLIFrameElement>(null);
+  const [error, setError] = useState("");
+  const { toast } = useToast();
 
-  // Compile skara-js code to regular JavaScript/HTML
-  const compileCode = () => {
+  // Save file to backend
+  const saveFile = async (filename: string, content: string) => {
     try {
-      setError("");
-      setIsRunning(true);
-
-      // Transform .ssx to JSX (replace skara-js imports with React)
-      let jsxCode = files["app.ssx"]
-        .replace(/import.*from\s+['"]skara-js['"];/, "// Skara-js hooks (simulated)")
-        .replace(/export function App\(\)/g, "function App()");
-
-      // Transform JSX using Babel
-      const transformed = Babel.transform(jsxCode, {
-        presets: [["react", { "pragma": "React.createElement" }]],
-        plugins: []
-      });
-
-      // Create full HTML page
-      const htmlPage = `<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Skara.js App</title>
-    <style>${files["styles.ss"]}</style>
-    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
-    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
-</head>
-<body>
-    <div id="root"></div>
-    <script>
-        // Simulate skara-js hooks
-        const { useState, useEffect } = React;
-        
-        ${transformed.code}
-        
-        // Render the app
-        const domContainer = document.querySelector('#root');
-        const root = ReactDOM.createRoot(domContainer);
-        root.render(React.createElement(App));
-    </script>
-</body>
-</html>`;
-
-      setCompiledCode(htmlPage);
-
-      // Update iframe
-      if (iframeRef.current) {
-        const iframe = iframeRef.current;
-        iframe.srcdoc = htmlPage;
+      if (serverPort) {
+        // Update existing project
+        await apiRequest("PUT", `/api/playground/${projectName}/${filename}`, { content });
       }
-
-    } catch (err: any) {
-      setError(err.message);
-      setIsRunning(false);
+    } catch (error) {
+      console.error("Failed to save file:", error);
     }
   };
 
-  // Auto-compile when files change
+  // Auto-save when files change
   useEffect(() => {
-    const timer = setTimeout(compileCode, 500);
-    return () => clearTimeout(timer);
-  }, [files]);
+    if (serverPort) {
+      const timer = setTimeout(() => {
+        Object.entries(files).forEach(([filename, content]) => {
+          saveFile(filename, content);
+        });
+      }, 1000);
+      return () => clearTimeout(timer);
+    }
+  }, [files, serverPort]);
 
   const updateFile = (filename: string, content: string) => {
     setFiles(prev => ({ ...prev, [filename]: content }));
   };
 
   const resetToSample = () => {
-    setFiles(sampleFiles);
+    setFiles(defaultFiles);
     setError("");
+    setIsRunning(false);
+    setServerPort(null);
+    setServerUrl("");
+  };
+
+  // Start the real skara-dev-server
+  const startSkaraServer = async () => {
+    try {
+      setIsStarting(true);
+      setError("");
+
+      // First create the project with files
+      const createResponse = await apiRequest("POST", "/api/playground/create", { 
+        projectName, 
+        files 
+      });
+      
+      const result = await createResponse.json();
+      if (!result.success) {
+        throw new Error(result.error);
+      }
+
+      toast({
+        title: "Creating project...",
+        description: "Setting up skara-js files and dependencies",
+      });
+
+      // Then start the server
+      const startResponse = await apiRequest("POST", `/api/playground/${projectName}/start`, {});
+      const serverResult = await startResponse.json();
+      
+      if (serverResult.success) {
+        setServerPort(serverResult.port);
+        setServerUrl(serverResult.url);
+        setIsRunning(true);
+        toast({
+          title: "🏛️ Skara server started!",
+          description: `Running at ${serverResult.url}`,
+        });
+      } else {
+        throw new Error(serverResult.error || "Failed to start server");
+      }
+    } catch (error: any) {
+      setError(error.message);
+      toast({
+        variant: "destructive",
+        title: "Failed to start server",
+        description: error.message,
+      });
+    } finally {
+      setIsStarting(false);
+    }
   };
 
   const downloadProject = () => {
@@ -371,7 +301,17 @@ export default function SkaraPlayground() {
     const projectFiles = [
       { name: "app.ssx", content: files["app.ssx"] },
       { name: "styles.ss", content: files["styles.ss"] },
-      { name: "index.html", content: compiledCode }
+      { name: "package.json", content: JSON.stringify({
+        name: "my-skara-app",
+        version: "1.0.0",
+        scripts: {
+          start: "skara-dev-server",
+          dev: "skara-dev-server"
+        },
+        dependencies: {
+          "skara-js": "^13.0.0"
+        }
+      }, null, 2)}
     ];
 
     projectFiles.forEach(file => {
@@ -382,6 +322,11 @@ export default function SkaraPlayground() {
       a.download = file.name;
       a.click();
       URL.revokeObjectURL(url);
+    });
+
+    toast({
+      title: "Project downloaded! 🎉",
+      description: "Run 'npm install' and 'npm start' to run locally",
     });
   };
 
@@ -401,12 +346,27 @@ export default function SkaraPlayground() {
             </div>
             <div className="flex gap-2">
               <Button 
-                onClick={compileCode}
+                onClick={startSkaraServer}
+                disabled={isStarting || isRunning}
                 className="bg-ancient-teal text-white hover:bg-ancient-teal/90"
                 data-testid="button-run-code"
               >
-                <Play className="w-4 h-4 mr-2" />
-                Run
+                {isStarting ? (
+                  <>
+                    <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin mr-2" />
+                    Starting...
+                  </>
+                ) : isRunning ? (
+                  <>
+                    <ExternalLink className="w-4 h-4 mr-2" />
+                    Running
+                  </>
+                ) : (
+                  <>
+                    <Play className="w-4 h-4 mr-2" />
+                    Start Server
+                  </>
+                )}
               </Button>
               <Button 
                 onClick={resetToSample}
@@ -434,11 +394,13 @@ export default function SkaraPlayground() {
               skara-js v13.0.0
             </Badge>
             <Badge variant="secondary" className="bg-amber-100 text-amber-800">
-              Live Preview
+              Real skara-dev-server
             </Badge>
-            <Badge variant="secondary" className="bg-green-100 text-green-800">
-              Hot Reload
-            </Badge>
+            {isRunning && (
+              <Badge variant="secondary" className="bg-green-100 text-green-800">
+                Server Running: {serverPort}
+              </Badge>
+            )}
           </div>
         </CardContent>
       </Card>
@@ -507,12 +469,26 @@ export default function SkaraPlayground() {
           <CardContent className="p-4">
             <div className="flex items-center justify-between mb-4">
               <h3 className="font-display text-lg font-semibold text-stone-900">
-                Live Preview
+                Live Skara App
               </h3>
               {isRunning && (
-                <Badge className="bg-green-100 text-green-800">
-                  Running
-                </Badge>
+                <div className="flex items-center gap-2">
+                  <Badge className="bg-green-100 text-green-800">
+                    Running
+                  </Badge>
+                  <Button
+                    asChild
+                    size="sm"
+                    variant="outline"
+                    className="border-stone-300 text-stone-700"
+                    data-testid="button-open-external"
+                  >
+                    <a href={serverUrl} target="_blank" rel="noopener noreferrer">
+                      <ExternalLink className="w-3 h-3 mr-1" />
+                      Open
+                    </a>
+                  </Button>
+                </div>
               )}
             </div>
 
@@ -522,15 +498,39 @@ export default function SkaraPlayground() {
               </div>
             )}
 
-            <div className="border-2 border-stone-200 rounded-lg overflow-hidden">
-              <iframe
-                ref={iframeRef}
-                className="w-full h-[460px]"
-                title="Skara.js Preview"
-                sandbox="allow-scripts"
-                data-testid="preview-iframe"
-              />
-            </div>
+            {!isRunning && !isStarting ? (
+              <div className="border-2 border-dashed border-stone-300 rounded-lg h-[460px] flex flex-col items-center justify-center text-stone-500">
+                <Play className="w-16 h-16 mb-4 text-stone-400" />
+                <h4 className="text-lg font-semibold mb-2">Ready to Launch</h4>
+                <p className="text-center mb-4">
+                  Click "Start Server" to run your skara-js app with the real dev server
+                </p>
+                <Button
+                  onClick={startSkaraServer}
+                  className="bg-ancient-teal text-white hover:bg-ancient-teal/90"
+                >
+                  <Play className="w-4 h-4 mr-2" />
+                  Start Skara Server
+                </Button>
+              </div>
+            ) : isStarting ? (
+              <div className="border-2 border-stone-200 rounded-lg h-[460px] flex flex-col items-center justify-center">
+                <div className="w-12 h-12 border-4 border-ancient-teal border-t-transparent rounded-full animate-spin mb-4" />
+                <h4 className="text-lg font-semibold text-stone-900 mb-2">Starting Skara Server...</h4>
+                <p className="text-stone-600 text-center">
+                  Creating files and running <code className="bg-stone-100 px-1 rounded">npx skara-dev-server</code>
+                </p>
+              </div>
+            ) : (
+              <div className="border-2 border-stone-200 rounded-lg overflow-hidden">
+                <iframe
+                  src={serverUrl}
+                  className="w-full h-[460px]"
+                  title="Skara.js App"
+                  data-testid="preview-iframe"
+                />
+              </div>
+            )}
           </CardContent>
         </Card>
       </div>
@@ -544,15 +544,15 @@ export default function SkaraPlayground() {
           <div className="grid md:grid-cols-3 gap-4 text-sm text-stone-600">
             <div>
               <h4 className="font-semibold text-stone-800 mb-2">📝 Edit Code</h4>
-              <p>Modify the .ssx and .ss files in the editor. Changes auto-compile and update the preview.</p>
+              <p>Modify the .ssx and .ss files in the editor. Files auto-save and update the running server.</p>
             </div>
             <div>
-              <h4 className="font-semibold text-stone-800 mb-2">⚡ Live Preview</h4>
-              <p>See your changes instantly in the preview pane. The playground simulates skara-js v13.0.0.</p>
+              <h4 className="font-semibold text-stone-800 mb-2">🏛️ Real Server</h4>
+              <p>Run the actual skara-dev-server v4.0.0 - same as local development!</p>
             </div>
             <div>
               <h4 className="font-semibold text-stone-800 mb-2">💾 Download</h4>
-              <p>Download your project files to use with the real skara-dev-server locally.</p>
+              <p>Download your project files with package.json to run locally with npm start.</p>
             </div>
           </div>
         </CardContent>
