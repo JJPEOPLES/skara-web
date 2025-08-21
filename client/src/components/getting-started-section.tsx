@@ -39,7 +39,7 @@ export default function GettingStartedSection() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center mb-16">
           <h2 className="font-display text-4xl font-semibold text-stone-900 mb-6">Getting Started</h2>
-          <p className="text-xl text-stone-600">From installation to your first component in minutes</p>
+          <p className="text-xl text-stone-600">Create Skara.js apps with no build configuration</p>
         </div>
         
         <div className="grid lg:grid-cols-2 gap-12 items-start">
@@ -76,8 +76,8 @@ export default function GettingStartedSection() {
                 💡 <span className="ml-2">Pro Tip</span>
               </h4>
               <p className="text-stone-700">
-                skara-js comes with its own development server and build tools. 
-                No additional configuration required for .ssx, .sjs, and .ss files.
+                create-skara-app (v1.0.1) sets up everything you need with zero configuration. 
+                Includes CLI scaffolding, templates, and built-in development tools.
               </p>
             </div>
           </div>

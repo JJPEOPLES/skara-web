@@ -29,8 +29,8 @@ export default function FeaturesSection() {
     },
     {
       icon: Beaker,
-      title: "Modern Tooling",
-      description: "Built-in development server and build tools optimized for the framework.",
+      title: "Zero Configuration",
+      description: "CLI scaffolding with create-skara-app. No build configuration needed to get started.",
       color: "text-ancient-amber"
     },
     {
