@@ -71,14 +71,26 @@ export default function GettingStartedSection() {
               </CardContent>
             </Card>
             
-            <div className="mt-6 p-6 bg-ancient-teal/5 rounded-xl border border-ancient-teal/20">
-              <h4 className="font-semibold text-stone-900 mb-2 flex items-center">
-                💡 <span className="ml-2">Pro Tip</span>
-              </h4>
-              <p className="text-stone-700">
-                Full ecosystem: skara-js v13.0.0, create-skara-app v1.0.1, skara-dev-server v4.0.0. 
-                Mature, stable framework with TypeScript support and modern tooling.
-              </p>
+            <div className="mt-6 space-y-4">
+              <div className="p-6 bg-ancient-teal/5 rounded-xl border border-ancient-teal/20">
+                <h4 className="font-semibold text-stone-900 mb-2 flex items-center">
+                  💡 <span className="ml-2">Pro Tip</span>
+                </h4>
+                <p className="text-stone-700">
+                  Full ecosystem: skara-js v13.0.0, create-skara-app v1.0.1, skara-dev-server v4.0.0. 
+                  Mature, stable framework with TypeScript support and modern tooling.
+                </p>
+              </div>
+              
+              <div className="p-6 bg-ancient-amber/5 rounded-xl border border-ancient-amber/20">
+                <h4 className="font-semibold text-stone-900 mb-2 flex items-center">
+                  ⚠️ <span className="ml-2">Troubleshooting</span>
+                </h4>
+                <p className="text-stone-700">
+                  If you see ENOENT errors for .ss files in the console but your styles are working in the browser, 
+                  that's a known false alarm. Your styles are loading correctly.
+                </p>
+              </div>
             </div>
           </div>
         </div>
