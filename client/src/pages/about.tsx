@@ -1,5 +1,6 @@
 import Navigation from "@/components/navigation";
 import Footer from "@/components/footer";
+import ContactForm from "@/components/contact-form";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -211,6 +212,11 @@ export default function About() {
                 </div>
               </CardContent>
             </Card>
+          </div>
+
+          {/* Contact Form */}
+          <div className="mt-16">
+            <ContactForm />
           </div>
 
           {/* Credits */}
