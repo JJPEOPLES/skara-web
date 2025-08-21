@@ -55,7 +55,7 @@ async function setupPlaygroundRoutes(app: Express) {
   const callPython = (command: string, args: string[] = []): Promise<any> => {
     return new Promise((resolve, reject) => {
       const pythonScript = path.join(process.cwd(), "server", "playground_manager.py");
-      const pythonProcess = spawn("python3", [pythonScript, command, ...args], {
+      const pythonProcess = spawn("python", [pythonScript, command, ...args], {
         stdio: ["pipe", "pipe", "pipe"]
       });
 
