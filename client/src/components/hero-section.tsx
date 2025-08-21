@@ -1,6 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import SyntaxHighlighter from "@/components/ui/syntax-highlighter";
+import { Link } from "wouter";
 
 export default function HeroSection() {
   const codeExample = `import { h, createState } from 'skara-js'
@@ -40,6 +41,16 @@ return h('div', null, count.get())`;
             </p>
             
             <div className="flex flex-col sm:flex-row gap-4">
+              <Button 
+                asChild
+                size="lg"
+                className="bg-ancient-teal text-white hover:bg-ancient-teal/90 transform hover:scale-105 transition-all"
+                data-testid="button-try-playground"
+              >
+                <Link href="/playground">
+                  🏛️ Try Playground
+                </Link>
+              </Button>
               <Button 
                 size="lg"
                 onClick={scrollToGettingStarted}

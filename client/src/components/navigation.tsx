@@ -30,6 +30,7 @@ export default function Navigation() {
     { href: "#docs", label: "Documentation" },
     { href: "#api", label: "API" },
     { href: "#examples", label: "Examples" },
+    { href: "/playground", label: "Playground" },
     { href: "/about", label: "About" },
   ];
 
