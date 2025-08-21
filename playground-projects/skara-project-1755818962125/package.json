@@ -1,0 +1,11 @@
+{
+  "name": "skara-project-1755818962125",
+  "version": "1.0.0",
+  "scripts": {
+    "start": "skara-dev-server",
+    "dev": "skara-dev-server"
+  },
+  "dependencies": {
+    "skara-js": "^13.0.0"
+  }
+}

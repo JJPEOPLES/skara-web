@@ -7,9 +7,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
   const { sendContactEmail } = await import("./email");
   const { contactFormSchema } = await import("@shared/schema");
   const { ZodError } = await import("zod");
-  const fs = await import("fs");
-  const path = await import("path");
-  const { spawn } = await import("child_process");
 
   // Contact form endpoint
   app.post("/api/contact", async (req, res) => {
@@ -42,45 +39,64 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Playground file management endpoints
+  // Setup playground after server starts
+  setupPlaygroundRoutes(app);
+
+  const httpServer = createServer(app);
+  return httpServer;
+}
+
+// Setup playground routes after server initialization  
+async function setupPlaygroundRoutes(app: Express) {
+  const fs = await import("fs/promises");
+  const fsSynd = await import("fs");
+  const path = await import("path");
+  const { spawn } = await import("child_process");
+  const { createServer } = await import("net");
+
   const playgroundDir = path.join(process.cwd(), "playground-projects");
 
   // Ensure playground directory exists
-  if (!fs.existsSync(playgroundDir)) {
-    fs.mkdirSync(playgroundDir, { recursive: true });
+  if (!fsSynd.existsSync(playgroundDir)) {
+    fsSynd.mkdirSync(playgroundDir, { recursive: true });
   }
 
   // Create new playground project
   app.post("/api/playground/create", async (req, res) => {
     try {
       const { projectName, files } = req.body;
+      
+      if (!projectName || !files) {
+        return res.status(400).json({ success: false, error: "Missing projectName or files" });
+      }
+
       const projectPath = path.join(playgroundDir, projectName);
 
       // Create project directory
-      if (!fs.existsSync(projectPath)) {
-        fs.mkdirSync(projectPath, { recursive: true });
+      if (!fsSynd.existsSync(projectPath)) {
+        await fs.mkdir(projectPath, { recursive: true });
       }
 
       // Write files
       for (const [filename, content] of Object.entries(files)) {
-        fs.writeFileSync(path.join(projectPath, filename), content as string);
+        await fs.writeFile(path.join(projectPath, filename), content as string);
       }
 
       // Create package.json if it doesn't exist
       const packageJsonPath = path.join(projectPath, "package.json");
-      if (!fs.existsSync(packageJsonPath)) {
+      if (!fsSynd.existsSync(packageJsonPath)) {
         const packageJson = {
           name: projectName,
           version: "1.0.0",
           scripts: {
-            start: "skara-dev-server",
-            dev: "skara-dev-server"
+            start: "skara-dev",
+            dev: "skara-dev"
           },
           dependencies: {
             "skara-js": "^13.0.0"
           }
         };
-        fs.writeFileSync(packageJsonPath, JSON.stringify(packageJson, null, 2));
+        await fs.writeFile(packageJsonPath, JSON.stringify(packageJson, null, 2));
       }
 
       res.json({ success: true, projectPath });
@@ -97,7 +113,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const { content } = req.body;
       const filePath = path.join(playgroundDir, projectName, filename);
 
-      fs.writeFileSync(filePath, content);
+      await fs.writeFile(filePath, content);
       res.json({ success: true });
     } catch (error) {
       console.error("Error updating file:", error);
@@ -105,39 +121,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Get file content
-  app.get("/api/playground/:projectName/:filename", async (req, res) => {
-    try {
-      const { projectName, filename } = req.params;
-      const filePath = path.join(playgroundDir, projectName, filename);
-      
-      if (fs.existsSync(filePath)) {
-        const content = fs.readFileSync(filePath, "utf8");
-        res.json({ success: true, content });
-      } else {
-        res.status(404).json({ success: false, error: "File not found" });
-      }
-    } catch (error) {
-      console.error("Error reading file:", error);
-      res.status(500).json({ success: false, error: error.message });
-    }
-  });
-
-  // Start skara-dev-server for project
+  // Start skara-dev for project
   app.post("/api/playground/:projectName/start", async (req, res) => {
     try {
       const { projectName } = req.params;
       const projectPath = path.join(playgroundDir, projectName);
 
-      if (!fs.existsSync(projectPath)) {
+      if (!fsSynd.existsSync(projectPath)) {
         return res.status(404).json({ success: false, error: "Project not found" });
       }
 
       // Find available port (starting from 3001)
       let port = 3001;
-      const findPort = () => {
+      const findPort = (): Promise<number> => {
         return new Promise((resolve) => {
-          const server = require("net").createServer();
+          const server = createServer();
           server.listen(port, () => {
             server.once("close", () => resolve(port));
             server.close();
@@ -149,10 +147,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
       };
 
-      port = await findPort() as number;
+      port = await findPort();
 
-      // Start skara-dev-server
-      const child = spawn("npx", ["skara-dev-server", "--port", port.toString()], {
+      // Start skara-dev 
+      const child = spawn("npx", ["skara-dev", "--port", port.toString()], {
         cwd: projectPath,
         stdio: ["pipe", "pipe", "pipe"]
       });
@@ -175,17 +173,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const timeout = setTimeout(() => {
         if (!started) {
           child.kill();
-          res.status(500).json({ 
-            success: false, 
-            error: "Server failed to start", 
-            output 
-          });
+          if (!res.headersSent) {
+            res.status(500).json({ 
+              success: false, 
+              error: "Server failed to start", 
+              output 
+            });
+          }
         }
       }, 10000);
 
       child.on("close", (code) => {
         clearTimeout(timeout);
-        if (!started) {
+        if (!started && !res.headersSent) {
           res.status(500).json({ 
             success: false, 
             error: `Server exited with code ${code}`, 
@@ -196,7 +196,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       // Check if started after 3 seconds
       setTimeout(() => {
-        if (started) {
+        if (started && !res.headersSent) {
           clearTimeout(timeout);
           res.json({ 
             success: true, 
@@ -208,27 +208,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }, 3000);
 
     } catch (error) {
-      console.error("Error starting skara-dev-server:", error);
-      res.status(500).json({ success: false, error: error.message });
+      console.error("Error starting skara-dev:", error);
+      if (!res.headersSent) {
+        res.status(500).json({ success: false, error: error.message });
+      }
     }
   });
-
-  // Proxy requests to playground projects
-  app.get("/playground-preview/:port/*", (req, res) => {
-    const { port } = req.params;
-    const path = req.params[0] || "";
-    const targetUrl = `http://localhost:${port}/${path}`;
-    
-    // Simple proxy
-    require("http").get(targetUrl, (proxyRes) => {
-      res.set(proxyRes.headers);
-      proxyRes.pipe(res);
-    }).on("error", () => {
-      res.status(500).send("Playground server not running");
-    });
-  });
-
-  const httpServer = createServer(app);
-
-  return httpServer;
 }

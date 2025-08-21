@@ -1,0 +1,50 @@
+import { h, useState, useEffect } from 'skara-js';
+
+export function App() {
+  const [count, setCount] = useState(0);
+  const [message, setMessage] = useState('Welcome to Skara.js!');
+
+  const increment = () => setCount(count + 1);
+  const decrement = () => setCount(count - 1);
+  const reset = () => setCount(0);
+
+  useEffect(() => {
+    if (count > 10) {
+      setMessage('Wow! You are really clicking! 🎉');
+    } else if (count > 5) {
+      setMessage('Nice clicking! Keep going! 🏛️');
+    } else {
+      setMessage('Welcome to Skara.js!');
+    }
+  }, [count]);
+
+  return (
+    <div className="min-h-screen p-8">
+      <div className="text-center mb-16 animate-float">
+        <h1 className="hero-title">🏛️ My Skara App</h1>
+        <p className="text-xl max-w-3xl mx-auto leading-relaxed">
+          Built with <span className="ancient-text">skara-js</span> v13.0.0
+        </p>
+      </div>
+      
+      <div className="demo-grid">
+        <div className="demo-section glass-card">
+          <h3 className="text-2xl font-bold mb-8 ancient-text">⚡ Interactive Counter</h3>
+          <p className="message-display">{message}</p>
+          <div className="counter-display">{count}</div>
+          <div className="button-group">
+            <button className="neon-button" onClick={decrement}>
+              ➖ Decrease
+            </button>
+            <button className="neon-button" onClick={increment}>
+              ➕ Increase
+            </button>
+            <button className="neon-button red" onClick={reset}>
+              🔄 Reset
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

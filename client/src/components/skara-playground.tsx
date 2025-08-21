@@ -305,11 +305,14 @@ export default function SkaraPlayground() {
         name: "my-skara-app",
         version: "1.0.0",
         scripts: {
-          start: "skara-dev-server",
-          dev: "skara-dev-server"
+          start: "skara-dev",
+          dev: "skara-dev"
         },
         dependencies: {
           "skara-js": "^13.0.0"
+        },
+        devDependencies: {
+          "skara-dev-server": "^4.0.0"
         }
       }, null, 2)}
     ];
@@ -518,7 +521,7 @@ export default function SkaraPlayground() {
                 <div className="w-12 h-12 border-4 border-ancient-teal border-t-transparent rounded-full animate-spin mb-4" />
                 <h4 className="text-lg font-semibold text-stone-900 mb-2">Starting Skara Server...</h4>
                 <p className="text-stone-600 text-center">
-                  Creating files and running <code className="bg-stone-100 px-1 rounded">npx skara-dev-server</code>
+                  Creating files and running <code className="bg-stone-100 px-1 rounded">npx skara-dev</code>
                 </p>
               </div>
             ) : (
@@ -548,7 +551,7 @@ export default function SkaraPlayground() {
             </div>
             <div>
               <h4 className="font-semibold text-stone-800 mb-2">🏛️ Real Server</h4>
-              <p>Run the actual skara-dev-server v4.0.0 - same as local development!</p>
+              <p>Run the actual skara-dev v4.0.0 - same as local development!</p>
             </div>
             <div>
               <h4 className="font-semibold text-stone-800 mb-2">💾 Download</h4>
