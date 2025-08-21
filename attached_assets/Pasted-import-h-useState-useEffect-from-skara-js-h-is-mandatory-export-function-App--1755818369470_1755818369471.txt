@@ -1,0 +1,244 @@
+import { h, useState, useEffect } from 'skara-js'; // ✅ h is mandatory
+
+export function App() {
+  // Counter state
+  const [count, setCount] = useState(0);
+  
+  // Todo state
+  const [todos, setTodos] = useState([]);
+  const [todoInput, setTodoInput] = useState('');
+  
+  // Timer state
+  const [seconds, setSeconds] = useState(0);
+  const [isRunning, setIsRunning] = useState(false);
+  
+  // Timer effect
+  useEffect(() => {
+    let interval = null;
+    if (isRunning) {
+      interval = setInterval(() => {
+        setSeconds(s => s + 1);
+      }, 1000);
+    }
+    return () => {
+      if (interval) clearInterval(interval);
+    };
+  }, [isRunning]);
+  
+  // Todo functions
+  const addTodo = () => {
+    if (todoInput.trim()) {
+      setTodos([...todos, { id: Date.now(), text: todoInput, done: false }]);
+      setTodoInput('');
+    }
+  };
+  
+  const toggleTodo = (id) => {
+    setTodos(todos.map(todo => 
+      todo.id === id ? { ...todo, done: !todo.done } : todo
+    ));
+  };
+  
+  const deleteTodo = (id) => {
+    setTodos(todos.filter(todo => todo.id !== id));
+  };
+  
+  // Timer functions
+  const formatTime = (secs) => {
+    const mins = Math.floor(secs / 60);
+    const remainingSecs = secs % 60;
+    return `${mins.toString().padStart(2, '0')}:${remainingSecs.toString().padStart(2, '0')}`;
+  };
+  
+  return (
+    <div className="min-h-screen p-8">
+      {/* Hero Section */}
+      <div className="text-center mb-16 animate-float">
+        <h1 className="hero-title">
+          🏛️ SKARA.JS
+        </h1>
+        <p className="text-xl max-w-3xl mx-auto leading-relaxed" style={{color: 'rgba(255,255,255,0.8)'}}>
+          Ancient wisdom meets modern development. Like the mysterious stone circles of 
+          <span className="ancient-text"> Skara Brae</span>, built to last through the ages.
+        </p>
+      </div>
+      
+      {/* Features Grid */}
+      <div className="feature-grid mb-16">
+        <div className="feature-card glass-card floating-card">
+          <span className="feature-icon">⚡</span>
+          <h3 className="text-xl font-bold mb-4" style={{color: '#38bdf8'}}>Lightning Fast</h3>
+          <p style={{color: 'rgba(255,255,255,0.7)'}}>Built with modern ESBuild for instant compilation and hot reload.</p>
+        </div>
+        
+        <div className="feature-card glass-card floating-card">
+          <span className="feature-icon">🎨</span>
+          <h3 className="text-xl font-bold mb-4" style={{color: '#e879f9'}}>Beautiful Design</h3>
+          <p style={{color: 'rgba(255,255,255,0.7)'}}>Custom styling system with glass morphism and neon effects.</p>
+        </div>
+        
+        <div className="feature-card glass-card floating-card">
+          <span className="feature-icon">🛠️</span>
+          <h3 className="text-xl font-bold mb-4" style={{color: '#f472b6'}}>Developer Experience</h3>
+          <p style={{color: 'rgba(255,255,255,0.7)'}}>Custom file extensions, hot reload, and intuitive API design.</p>
+        </div>
+        
+        <div className="feature-card glass-card floating-card">
+          <span className="feature-icon">📦</span>
+          <h3 className="text-xl font-bold mb-4" style={{color: '#22c55e'}}>Complete Ecosystem</h3>
+          <p style={{color: 'rgba(255,255,255,0.7)'}}>Framework, dev server, and project generator all in one.</p>
+        </div>
+        
+        <div className="feature-card glass-card floating-card">
+          <span className="feature-icon">🏛️</span>
+          <h3 className="text-xl font-bold mb-4" style={{color: '#fbbf24'}}>Ancient Wisdom</h3>
+          <p style={{color: 'rgba(255,255,255,0.7)'}}>Inspired by Skara Brae - built to withstand the test of time.</p>
+        </div>
+        
+        <div className="feature-card glass-card floating-card">
+          <span className="feature-icon">🚀</span>
+          <h3 className="text-xl font-bold mb-4" style={{color: '#3b82f6'}}>Modern Power</h3>
+          <p style={{color: 'rgba(255,255,255,0.7)'}}>All the power of modern React with a unique Skara twist.</p>
+        </div>
+      </div>
+      
+      {/* Interactive Demos */}
+      <div className="demo-grid">
+        
+        {/* Counter Demo */}
+        <div className="demo-section glass-card">
+          <h3 className="text-2xl font-bold mb-8 ancient-text">⚡ Reactive Counter</h3>
+          <div className="counter-display">{count}</div>
+          <div className="button-group">
+            <button 
+              className="neon-button"
+              onClick={() => setCount(count - 1)}
+            >
+              ➖ Decrease
+            </button>
+            <button 
+              className="neon-button"
+              onClick={() => setCount(count + 1)}
+            >
+              ➕ Increase
+            </button>
+            <button 
+              className="neon-button red"
+              onClick={() => setCount(0)}
+            >
+              🔄 Reset
+            </button>
+          </div>
+        </div>
+        
+        {/* Todo Demo */}
+        <div className="demo-section glass-card">
+          <h3 className="text-2xl font-bold mb-8 ancient-text">📝 Smart Todo</h3>
+          <div>
+            <div className="flex gap-4 mb-4">
+              <input
+                type="text"
+                className="todo-input"
+                placeholder="Add a task..."
+                value={todoInput}
+                onChange={(e) => setTodoInput(e.target.value)}
+                onKeyPress={(e) => e.key === 'Enter' && addTodo()}
+                style={{flex: '1'}}
+              />
+              <button className="neon-button" onClick={addTodo}>
+                ➕
+              </button>
+            </div>
+            
+            <div className="todo-list">
+              {todos.map(todo => (
+                <div key={todo.id} className="todo-item">
+                  <span 
+                    className="text-left"
+                    onClick={() => toggleTodo(todo.id)}
+                    style={{
+                      flex: '1', 
+                      cursor: 'pointer',
+                      textDecoration: todo.done ? 'line-through' : 'none',
+                      color: todo.done ? 'rgba(255,255,255,0.5)' : 'white'
+                    }}
+                  >
+                    {todo.done ? '✅' : '⭕'} {todo.text}
+                  </span>
+                  <button 
+                    onClick={() => deleteTodo(todo.id)}
+                    style={{
+                      background: 'none',
+                      border: 'none',
+                      color: '#ef4444',
+                      cursor: 'pointer',
+                      marginLeft: '8px'
+                    }}
+                  >
+                    🗑️
+                  </button>
+                </div>
+              ))}
+            </div>
+            
+            {todos.length === 0 && (
+              <p style={{color: 'rgba(255,255,255,0.5)', fontSize: '0.875rem'}}>
+                No tasks yet. Add one above! 🏛️
+              </p>
+            )}
+          </div>
+        </div>
+        
+        {/* Timer Demo */}
+        <div className="demo-section glass-card">
+          <h3 className="text-2xl font-bold mb-8 ancient-text">⏱️ Ancient Timer</h3>
+          <div className="timer-display">{formatTime(seconds)}</div>
+          
+          <div className="progress-bar">
+            <div 
+              className="progress-fill" 
+              style={{ width: `${(seconds % 60) * (100/60)}%` }}
+            ></div>
+          </div>
+          
+          <div className="button-group">
+            <button 
+              className={`neon-button ${isRunning ? 'red' : 'green'}`}
+              onClick={() => setIsRunning(!isRunning)}
+            >
+              {isRunning ? '⏸️ Pause' : '▶️ Start'}
+            </button>
+            <button 
+              className="neon-button gray"
+              onClick={() => {
+                setSeconds(0);
+                setIsRunning(false);
+              }}
+            >
+              🔄 Reset
+            </button>
+          </div>
+        </div>
+      </div>
+      
+      {/* Footer */}
+      <div className="text-center mt-16 p-8">
+        <div className="cyber-border max-w-2xl mx-auto">
+          <div className="cyber-border-inner">
+            <h4 className="text-xl font-bold mb-4 ancient-text">🏛️ Built with Skara.js</h4>
+            <p style={{color: 'rgba(255,255,255,0.7)', marginBottom: '16px'}}>
+              A modern JavaScript framework inspired by ancient wisdom. 
+              Like Skara Brae, built to last through the ages.
+            </p>
+            <div className="flex gap-4 text-center" style={{justifyContent: 'center', fontSize: '0.875rem'}}>
+              <span style={{color: '#38bdf8'}}>⚡ Fast</span>
+              <span style={{color: '#e879f9'}}>🎨 Beautiful</span>
+              <span style={{color: '#f472b6'}}>🛠️ Developer-Friendly</span>
+              <span style={{color: '#22c55e'}}>🏛️ Timeless</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
