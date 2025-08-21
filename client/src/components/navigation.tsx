@@ -61,7 +61,7 @@ export default function Navigation() {
                 className="bg-stone-900 text-white hover:bg-stone-800"
                 data-testid="button-github-desktop"
               >
-                <a href="https://github.com" target="_blank" rel="noopener noreferrer">
+                <a href="https://github.com/skara-js/skara" target="_blank" rel="noopener noreferrer">
                   <Github className="w-4 h-4 mr-2" />
                   GitHub
                 </a>
@@ -92,7 +92,7 @@ export default function Navigation() {
                     className="bg-stone-900 text-white hover:bg-stone-800 w-full mt-4"
                     data-testid="button-github-mobile"
                   >
-                    <a href="https://github.com" target="_blank" rel="noopener noreferrer">
+                    <a href="https://github.com/skara-js/skara" target="_blank" rel="noopener noreferrer">
                       <Github className="w-4 h-4 mr-2" />
                       GitHub
                     </a>

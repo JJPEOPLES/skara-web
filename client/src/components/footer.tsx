@@ -17,7 +17,7 @@ export default function Footer() {
             </p>
             <div className="flex space-x-4">
               <a 
-                href="https://github.com" 
+                href="https://github.com/skara-js/skara" 
                 target="_blank" 
                 rel="noopener noreferrer"
                 className="text-stone-400 hover:text-white transition-colors"

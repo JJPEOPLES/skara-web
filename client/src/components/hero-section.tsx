@@ -55,7 +55,7 @@ return h('div', null, count.get())`;
                 className="border-stone-300 text-stone-700 hover:bg-stone-100"
                 data-testid="button-view-github"
               >
-                <a href="https://github.com" target="_blank" rel="noopener noreferrer">
+                <a href="https://github.com/skara-js/skara" target="_blank" rel="noopener noreferrer">
                   View on GitHub
                 </a>
               </Button>
