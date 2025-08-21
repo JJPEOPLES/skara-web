@@ -58,13 +58,27 @@ export default function Footer() {
           </div>
           
           <div>
-            <h3 className="font-semibold text-white mb-4">Resources</h3>
-            <ul className="space-y-2">
-              <li><a href="#" className="text-stone-400 hover:text-white transition-colors" data-testid="link-blog">Blog</a></li>
-              <li><a href="#" className="text-stone-400 hover:text-white transition-colors" data-testid="link-changelog">Changelog</a></li>
-              <li><a href="#" className="text-stone-400 hover:text-white transition-colors" data-testid="link-roadmap">Roadmap</a></li>
-              <li><a href="#" className="text-stone-400 hover:text-white transition-colors" data-testid="link-license">License</a></li>
-            </ul>
+            <h3 className="font-semibold text-white mb-4">About</h3>
+            <div className="space-y-3">
+              <p className="text-stone-400 text-sm leading-relaxed">
+                Created by <strong className="text-white">Prime</strong> (aka JJPEOPLES)
+              </p>
+              <a 
+                href="https://github.com/JJPEOPLES" 
+                target="_blank" 
+                rel="noopener noreferrer"
+                className="text-ancient-teal hover:text-white transition-colors text-sm block"
+                data-testid="link-creator-github"
+              >
+                → Check out my main GitHub
+              </a>
+              <div className="p-3 bg-stone-800 rounded-lg mt-4">
+                <p className="text-stone-300 text-xs">
+                  😂 <strong>Fun fact:</strong> Made skara-js today in 2025 and jumped straight to v13.0.0. 
+                  Ancient frameworks deserve ancient version numbers!
+                </p>
+              </div>
+            </div>
           </div>
         </div>
         
