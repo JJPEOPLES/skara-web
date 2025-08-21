@@ -30,8 +30,8 @@ export default function PhilosophySection() {
               <CardContent className="p-6">
                 <h3 className="font-display text-2xl font-semibold text-stone-900 mb-3">Preserved for Eternity</h3>
                 <p className="text-stone-700">
-                  Like the ancient settlement hidden and preserved until the right moment to be rediscovered, 
-                  our API remains stable and timeless across changing web development landscapes.
+                  13 major versions prove our commitment to stability. Like Skara Brae itself, 
+                  our API remains timeless and backward-compatible across changing web development landscapes.
                 </p>
               </CardContent>
             </Card>

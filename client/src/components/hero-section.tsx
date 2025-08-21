@@ -26,7 +26,7 @@ return h('div', null, count.get())`;
         <div className="grid lg:grid-cols-2 gap-12 items-center">
           <div>
             <Badge variant="secondary" className="inline-flex items-center px-4 py-2 mb-6 text-sm">
-              🏛️ <span className="ml-2">Inspired by Skara Brae - 5,000 years in the making</span>
+              🏛️ <span className="ml-2">v13.0.0 - Mature & Battle-tested like Skara Brae</span>
             </Badge>
             
             <h1 className="font-display text-5xl lg:text-6xl font-semibold text-stone-900 leading-tight mb-6">

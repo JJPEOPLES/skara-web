@@ -76,8 +76,8 @@ export default function GettingStartedSection() {
                 💡 <span className="ml-2">Pro Tip</span>
               </h4>
               <p className="text-stone-700">
-                create-skara-app (v1.0.1) scaffolds projects with skara-dev-server (v4.0.0). 
-                Includes esbuild, PostCSS, Tailwind CSS, and hot reload out of the box.
+                Full ecosystem: skara-js v13.0.0, create-skara-app v1.0.1, skara-dev-server v4.0.0. 
+                Mature, stable framework with TypeScript support and modern tooling.
               </p>
             </div>
           </div>

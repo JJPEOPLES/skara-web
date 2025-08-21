@@ -6,7 +6,7 @@ export default function FeaturesSection() {
     {
       icon: Zap,
       title: "Tiny Runtime",
-      description: "Minimal core with maximum functionality. Ships only what you need for production.",
+      description: "Minimal core with maximum functionality. 13 major versions of refinement and optimization.",
       color: "text-ancient-teal"
     },
     {
