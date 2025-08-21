@@ -24,7 +24,7 @@ export function Counter(props) {
     {
       ext: ".sjs",
       title: "Skara JavaScript",
-      description: "Runtime files written in standard JavaScript. Core framework logic processed as regular JS files.",
+      description: "Entry point and runtime files. Processed by skara-dev-server for development and builds.",
       example: sjsExample,
       language: "javascript",
       color: "text-ancient-teal"
@@ -32,7 +32,7 @@ export function Counter(props) {
     {
       ext: ".ssx",
       title: "Skara Script JSX",
-      description: "Component files using JSX-like syntax with the h() function. Compiled like .tsx but uses Skara's runtime.",
+      description: "Component files using JSX-like syntax with the h() function. Compiled by skara-dev-server.",
       example: ssxExample,
       language: "javascript",
       color: "text-ancient-amber"
@@ -40,7 +40,7 @@ export function Counter(props) {
     {
       ext: ".ss",
       title: "Skara Stylesheets",
-      description: "Stylesheet files processed exactly like CSS files. Use for component and application styling.",
+      description: "Stylesheet files with enhanced features. Processed by skara-dev-server with optimizations.",
       example: ssExample,
       language: "css",
       color: "text-stone-600"

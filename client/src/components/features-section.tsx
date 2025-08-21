@@ -30,7 +30,7 @@ export default function FeaturesSection() {
     {
       icon: Beaker,
       title: "Modern Tooling",
-      description: "Works seamlessly with Vite and modern build tools out of the box.",
+      description: "Built-in development server and build tools optimized for the framework.",
       color: "text-ancient-amber"
     },
     {

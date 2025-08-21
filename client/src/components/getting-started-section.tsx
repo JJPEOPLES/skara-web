@@ -9,21 +9,21 @@ export default function GettingStartedSection() {
 │   ├── Counter.ssx       # Counter component (.ssx)
 │   ├── index.sjs         # Entry point (.sjs)
 │   └── styles.ss         # Application styles (.ss)
-├── vite.config.js        # Vite configuration
+├── skara.config.js       # Skara configuration
 ├── package.json
 └── index.html`;
 
   const steps = [
     {
       number: 1,
-      title: "Install skara-js",
-      command: "npm install skara-js",
+      title: "Create New App",
+      command: "npx create-skara-app my-app",
       color: "bg-ancient-teal"
     },
     {
       number: 2,
       title: "Start Development",
-      command: "npm run dev",
+      command: "cd my-app && npm run dev",
       color: "bg-ancient-amber"
     },
     {
@@ -76,7 +76,7 @@ export default function GettingStartedSection() {
                 💡 <span className="ml-2">Pro Tip</span>
               </h4>
               <p className="text-stone-700">
-                skara-js works seamlessly with Vite and includes custom extension support out of the box. 
+                skara-js comes with its own development server and build tools. 
                 No additional configuration required for .ssx, .sjs, and .ss files.
               </p>
             </div>
