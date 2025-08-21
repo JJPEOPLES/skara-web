@@ -16,6 +16,10 @@ export default function Navigation() {
   }, []);
 
   const scrollToSection = (sectionId: string) => {
+    if (sectionId.startsWith('/')) {
+      window.location.href = sectionId;
+      return;
+    }
     const element = document.getElementById(sectionId);
     if (element) {
       element.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -26,6 +30,7 @@ export default function Navigation() {
     { href: "#docs", label: "Documentation" },
     { href: "#api", label: "API" },
     { href: "#examples", label: "Examples" },
+    { href: "/about", label: "About" },
   ];
 
   return (
@@ -49,9 +54,9 @@ export default function Navigation() {
               {navLinks.map((link) => (
                 <button
                   key={link.href}
-                  onClick={() => scrollToSection(link.href.substring(1))}
+                  onClick={() => scrollToSection(link.href.startsWith('/') ? link.href : link.href.substring(1))}
                   className="text-stone-600 hover:text-stone-900 transition-colors"
-                  data-testid={`nav-${link.href.substring(1)}`}
+                  data-testid={`nav-${link.href.replace('/', '').replace('#', '')}`}
                 >
                   {link.label}
                 </button>
@@ -80,9 +85,9 @@ export default function Navigation() {
                   {navLinks.map((link) => (
                     <button
                       key={link.href}
-                      onClick={() => scrollToSection(link.href.substring(1))}
+                      onClick={() => scrollToSection(link.href.startsWith('/') ? link.href : link.href.substring(1))}
                       className="text-left text-stone-600 hover:text-stone-900 transition-colors py-2"
-                      data-testid={`nav-mobile-${link.href.substring(1)}`}
+                      data-testid={`nav-mobile-${link.href.replace('/', '').replace('#', '')}`}
                     >
                       {link.label}
                     </button>
