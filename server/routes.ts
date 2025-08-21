@@ -46,20 +46,48 @@ export async function registerRoutes(app: Express): Promise<Server> {
   return httpServer;
 }
 
-// Setup playground routes after server initialization  
+// Setup playground routes using Python backend
 async function setupPlaygroundRoutes(app: Express) {
-  const fs = await import("fs/promises");
-  const fsSynd = await import("fs");
-  const path = await import("path");
   const { spawn } = await import("child_process");
-  const { createServer } = await import("net");
+  const path = await import("path");
 
-  const playgroundDir = path.join(process.cwd(), "playground-projects");
+  // Helper function to call Python script
+  const callPython = (command: string, args: string[] = []): Promise<any> => {
+    return new Promise((resolve, reject) => {
+      const pythonScript = path.join(process.cwd(), "server", "playground_manager.py");
+      const pythonProcess = spawn("python3", [pythonScript, command, ...args], {
+        stdio: ["pipe", "pipe", "pipe"]
+      });
 
-  // Ensure playground directory exists
-  if (!fsSynd.existsSync(playgroundDir)) {
-    fsSynd.mkdirSync(playgroundDir, { recursive: true });
-  }
+      let output = "";
+      let errorOutput = "";
+
+      pythonProcess.stdout.on("data", (data) => {
+        output += data.toString();
+      });
+
+      pythonProcess.stderr.on("data", (data) => {
+        errorOutput += data.toString();
+      });
+
+      pythonProcess.on("close", (code) => {
+        if (code === 0) {
+          try {
+            const result = JSON.parse(output.trim());
+            resolve(result);
+          } catch (e) {
+            reject(new Error(`Invalid JSON response: ${output}`));
+          }
+        } else {
+          reject(new Error(`Python script failed with code ${code}: ${errorOutput}`));
+        }
+      });
+
+      pythonProcess.on("error", (error) => {
+        reject(error);
+      });
+    });
+  };
 
   // Create new playground project
   app.post("/api/playground/create", async (req, res) => {
@@ -70,36 +98,8 @@ async function setupPlaygroundRoutes(app: Express) {
         return res.status(400).json({ success: false, error: "Missing projectName or files" });
       }
 
-      const projectPath = path.join(playgroundDir, projectName);
-
-      // Create project directory
-      if (!fsSynd.existsSync(projectPath)) {
-        await fs.mkdir(projectPath, { recursive: true });
-      }
-
-      // Write files
-      for (const [filename, content] of Object.entries(files)) {
-        await fs.writeFile(path.join(projectPath, filename), content as string);
-      }
-
-      // Create package.json if it doesn't exist
-      const packageJsonPath = path.join(projectPath, "package.json");
-      if (!fsSynd.existsSync(packageJsonPath)) {
-        const packageJson = {
-          name: projectName,
-          version: "1.0.0",
-          scripts: {
-            start: "skara-dev",
-            dev: "skara-dev"
-          },
-          dependencies: {
-            "skara-js": "^13.0.0"
-          }
-        };
-        await fs.writeFile(packageJsonPath, JSON.stringify(packageJson, null, 2));
-      }
-
-      res.json({ success: true, projectPath });
+      const result = await callPython("create", [projectName, JSON.stringify(files)]);
+      res.json(result);
     } catch (error) {
       console.error("Error creating playground project:", error);
       res.status(500).json({ success: false, error: error.message });
@@ -111,10 +111,9 @@ async function setupPlaygroundRoutes(app: Express) {
     try {
       const { projectName, filename } = req.params;
       const { content } = req.body;
-      const filePath = path.join(playgroundDir, projectName, filename);
 
-      await fs.writeFile(filePath, content);
-      res.json({ success: true });
+      const result = await callPython("update", [projectName, filename, content]);
+      res.json(result);
     } catch (error) {
       console.error("Error updating file:", error);
       res.status(500).json({ success: false, error: error.message });
@@ -125,93 +124,17 @@ async function setupPlaygroundRoutes(app: Express) {
   app.post("/api/playground/:projectName/start", async (req, res) => {
     try {
       const { projectName } = req.params;
-      const projectPath = path.join(playgroundDir, projectName);
 
-      if (!fsSynd.existsSync(projectPath)) {
-        return res.status(404).json({ success: false, error: "Project not found" });
+      const result = await callPython("start", [projectName]);
+      
+      if (result.success) {
+        res.json(result);
+      } else {
+        res.status(500).json(result);
       }
-
-      // Find available port (starting from 3001)
-      let port = 3001;
-      const findPort = (): Promise<number> => {
-        return new Promise((resolve) => {
-          const server = createServer();
-          server.listen(port, () => {
-            server.once("close", () => resolve(port));
-            server.close();
-          });
-          server.on("error", () => {
-            port++;
-            resolve(findPort());
-          });
-        });
-      };
-
-      port = await findPort();
-
-      // Start skara-dev 
-      const child = spawn("npx", ["skara-dev", "--port", port.toString()], {
-        cwd: projectPath,
-        stdio: ["pipe", "pipe", "pipe"]
-      });
-
-      let output = "";
-      let started = false;
-
-      child.stdout.on("data", (data) => {
-        output += data.toString();
-        if (data.toString().includes("Server running") || data.toString().includes("localhost")) {
-          started = true;
-        }
-      });
-
-      child.stderr.on("data", (data) => {
-        output += data.toString();
-      });
-
-      // Wait for server to start or timeout
-      const timeout = setTimeout(() => {
-        if (!started) {
-          child.kill();
-          if (!res.headersSent) {
-            res.status(500).json({ 
-              success: false, 
-              error: "Server failed to start", 
-              output 
-            });
-          }
-        }
-      }, 10000);
-
-      child.on("close", (code) => {
-        clearTimeout(timeout);
-        if (!started && !res.headersSent) {
-          res.status(500).json({ 
-            success: false, 
-            error: `Server exited with code ${code}`, 
-            output 
-          });
-        }
-      });
-
-      // Check if started after 3 seconds
-      setTimeout(() => {
-        if (started && !res.headersSent) {
-          clearTimeout(timeout);
-          res.json({ 
-            success: true, 
-            port, 
-            url: `http://localhost:${port}`,
-            pid: child.pid
-          });
-        }
-      }, 3000);
-
     } catch (error) {
       console.error("Error starting skara-dev:", error);
-      if (!res.headersSent) {
-        res.status(500).json({ success: false, error: error.message });
-      }
+      res.status(500).json({ success: false, error: error.message });
     }
   });
 }
