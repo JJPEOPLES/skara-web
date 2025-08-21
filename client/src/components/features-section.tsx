@@ -29,8 +29,8 @@ export default function FeaturesSection() {
     },
     {
       icon: Beaker,
-      title: "Zero Configuration",
-      description: "CLI scaffolding with create-skara-app. No build configuration needed to get started.",
+      title: "Custom Dev Server",
+      description: "skara-dev-server v4.0.0 with esbuild, PostCSS, and Tailwind CSS integration built-in.",
       color: "text-ancient-amber"
     },
     {
