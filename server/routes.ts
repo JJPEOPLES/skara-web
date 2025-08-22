@@ -39,67 +39,25 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Serve the skara.js website files
+  // Start skara-dev server for the skara.js website
+  let skaraServerPort: number | null = null;
+  
   app.get("/skara", async (req, res) => {
-    const path = await import("path");
-    const fs = await import("fs").then(m => m.promises);
-    
     try {
-      const ssxContent = await fs.readFile(path.join(process.cwd(), "skara-app", "app.ssx"), 'utf-8');
-      const cssContent = await fs.readFile(path.join(process.cwd(), "skara-app", "styles.ss"), 'utf-8');
-      
-      // Create a simple HTML page that loads the skara.js app
-      const html = `<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Skara.js - Ancient Simplicity, Modern Power</title>
-    <style>${cssContent}</style>
-    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
-    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
-</head>
-<body>
-    <div id="root"></div>
-    <script>
-        // Mock skara-js API using React
-        const { useState, useEffect } = React;
-        const h = React.createElement;
-        
-        function createRouter() {
-          let currentRoute = window.location.pathname || '/';
-          const listeners = [];
-          
-          return {
-            navigate: (route) => {
-              currentRoute = route;
-              window.history.pushState({}, '', route);
-              listeners.forEach(fn => fn(route));
-            },
-            onRoute: (fn) => {
-              listeners.push(fn);
-            },
-            getCurrentRoute: () => currentRoute
-          };
+      // Start skara-dev server if not running
+      if (!skaraServerPort) {
+        const result = await callPython("start", ["skara-app"]);
+        if (result.success) {
+          skaraServerPort = result.port;
+        } else {
+          return res.status(500).send("Failed to start skara-dev server");
         }
-        
-        // Load and execute the skara.js app
-        ${ssxContent
-          .replace("import { h, useState, useEffect, createRouter } from 'skara-js';", "")
-          .replace("export function App()", "function App()")}
-        
-        // Render the app
-        const domContainer = document.querySelector('#root');
-        const root = ReactDOM.createRoot(domContainer);
-        root.render(React.createElement(App));
-    </script>
-</body>
-</html>`;
+      }
       
-      res.setHeader('Content-Type', 'text/html');
-      res.send(html);
-    } catch (error) {
-      console.error("Error serving skara.js app:", error);
+      // Proxy to the skara-dev server
+      res.redirect(`http://localhost:${skaraServerPort}`);
+    } catch (error: any) {
+      console.error("Error starting skara-dev:", error);
       res.status(500).send("Error loading skara.js app");
     }
   });

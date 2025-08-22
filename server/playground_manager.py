@@ -76,7 +76,11 @@ def update_file(project_name, filename, content):
 def start_skara_server(project_name):
     """Start a simple mock skara-js server for a project"""
     try:
-        project_dir = Path("playground-projects") / project_name
+        # Handle special case for skara-app (the main website)
+        if project_name == "skara-app":
+            project_dir = Path("skara-app")
+        else:
+            project_dir = Path("playground-projects") / project_name
         
         if not project_dir.exists():
             return {"success": False, "error": "Project not found"}
