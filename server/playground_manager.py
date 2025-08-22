@@ -102,9 +102,9 @@ def start_skara_server(project_name):
         
         # Starting mock skara-dev server on port {port}
         
-        # Start a simple Python HTTP server
+        # Start a simple Python HTTP server bound to all interfaces
         process = subprocess.Popen(
-            ["python", "-m", "http.server", str(port)],
+            ["python", "-m", "http.server", str(port), "--bind", "0.0.0.0"],
             cwd=project_dir,
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
