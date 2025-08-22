@@ -1,0 +1,375 @@
+import { h, useState, useEffect, createRouter } from 'skara-js';
+
+// Router setup
+const router = createRouter();
+
+// Navigation Component
+function Navigation() {
+  const [isScrolled, setIsScrolled] = useState(false);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      setIsScrolled(window.scrollY > 50);
+    };
+
+    window.addEventListener('scroll', handleScroll);
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
+  const scrollToSection = (sectionId) => {
+    if (sectionId.startsWith('/')) {
+      router.navigate(sectionId);
+      return;
+    }
+    const element = document.getElementById(sectionId);
+    if (element) {
+      element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  };
+
+  const navLinks = [
+    { href: "#docs", label: "Documentation" },
+    { href: "#api", label: "API" },
+    { href: "#examples", label: "Examples" },
+    { href: "/playground", label: "Playground" },
+    { href: "/about", label: "About" },
+  ];
+
+  return h('nav', {
+    className: `fixed top-0 w-full z-50 transition-all duration-300 ${
+      isScrolled ? 'nav-scrolled' : 'nav-transparent'
+    }`
+  }, [
+    h('div', { className: 'max-w-7xl mx-auto px-4 sm:px-6 lg:px-8' }, [
+      h('div', { className: 'flex justify-between items-center h-16' }, [
+        // Logo
+        h('div', { className: 'flex items-center space-x-4' }, [
+          h('div', { className: 'flex items-center space-x-2' }, [
+            h('div', { className: 'logo-icon' }, [
+              h('span', { className: 'text-white font-bold text-sm' }, 'S')
+            ]),
+            h('span', { className: 'logo-text' }, 'skara-js')
+          ])
+        ]),
+        
+        // Desktop Navigation
+        h('div', { className: 'hidden md:flex items-center space-x-8' }, [
+          ...navLinks.map(link => 
+            h('button', {
+              onClick: () => scrollToSection(link.href.startsWith('/') ? link.href : link.href.substring(1)),
+              className: 'nav-link',
+              'data-testid': `nav-${link.href.replace('/', '').replace('#', '')}`
+            }, link.label)
+          ),
+          h('a', {
+            href: 'https://github.com/skara-js/skara',
+            target: '_blank',
+            rel: 'noopener noreferrer',
+            className: 'github-button',
+            'data-testid': 'button-github-desktop'
+          }, '🏛️ GitHub')
+        ])
+      ])
+    ])
+  ]);
+}
+
+// Hero Section Component
+function HeroSection() {
+  const codeExample = `import { h, createState } from 'skara-js'
+
+const count = createState(0)
+return h('div', null, count.get())`;
+
+  const scrollToGettingStarted = () => {
+    const element = document.getElementById('docs');
+    if (element) {
+      element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  };
+
+  return h('section', { className: 'hero-section' }, [
+    // Background texture overlay
+    h('div', { className: 'hero-background' }),
+    
+    h('div', { className: 'hero-container' }, [
+      h('div', { className: 'hero-grid' }, [
+        h('div', {}, [
+          h('div', { className: 'version-badge' }, [
+            h('span', {}, '🏛️'),
+            h('span', { className: 'ml-2' }, 'v13.0.0 - Mature & Battle-tested like Skara Brae')
+          ]),
+          
+          h('h1', { className: 'hero-title' }, [
+            'Ancient Simplicity,',
+            h('br'),
+            h('span', { className: 'text-ancient-teal' }, 'Modern Power')
+          ]),
+          
+          h('p', { className: 'hero-description' }, 
+            'A tiny front-end JavaScript framework that takes the discarded complexity of modern frameworks, buries it under a clean API, and emerges as something timeless and beautiful.'
+          ),
+          
+          h('div', { className: 'hero-buttons' }, [
+            h('button', { 
+              onClick: () => router.navigate('/playground'),
+              className: 'btn-primary',
+              'data-testid': 'button-try-playground'
+            }, '🏛️ Try Playground'),
+            h('button', { 
+              onClick: scrollToGettingStarted,
+              className: 'btn-secondary',
+              'data-testid': 'button-get-started'
+            }, 'Get Started'),
+            h('a', {
+              href: 'https://github.com/skara-js/skara',
+              target: '_blank',
+              rel: 'noopener noreferrer',
+              className: 'btn-outline',
+              'data-testid': 'button-view-github'
+            }, 'View on GitHub')
+          ])
+        ]),
+        
+        h('div', { className: 'hero-code-section' }, [
+          h('div', { className: 'code-demo-container' }, [
+            h('div', { className: 'code-demo-header' }, [
+              h('div', { className: 'w-3 h-3 bg-red-500 rounded-full' }),
+              h('div', { className: 'w-3 h-3 bg-yellow-500 rounded-full' }),
+              h('div', { className: 'w-3 h-3 bg-green-500 rounded-full' })
+            ]),
+            h('pre', { className: 'code-demo' }, codeExample)
+          ])
+        ])
+      ])
+    ])
+  ]);
+}
+
+// Philosophy Section Component
+function PhilosophySection() {
+  return h('section', { id: 'philosophy', className: 'philosophy-section' }, [
+    h('div', { className: 'container' }, [
+      h('h2', { className: 'section-title' }, '🏛️ The Philosophy of Skara Brae'),
+      h('div', { className: 'philosophy-grid' }, [
+        h('div', { className: 'philosophy-card' }, [
+          h('h3', { className: 'card-title' }, '⏳ Timeless Architecture'),
+          h('p', { className: 'card-description' }, 
+            'Like the ancient settlement of Skara Brae, which stood for over 1,000 years, our framework is built to last. Simple, solid foundations that don\'t need constant renovation.'
+          )
+        ]),
+        h('div', { className: 'philosophy-card' }, [
+          h('h3', { className: 'card-title' }, '🪨 Unbreakable Simplicity'),
+          h('p', { className: 'card-description' }, 
+            'Every API is carved from stone-solid principles. If it\'s not essential, it doesn\'t exist. What remains is unbreakable and beautiful.'
+          )
+        ]),
+        h('div', { className: 'philosophy-card' }, [
+          h('h3', { className: 'card-title' }, '🌊 Weathering the Storm'),
+          h('p', { className: 'card-description' }, 
+            'Frameworks come and go like tides, but Skara.js is built to weather any storm. Your knowledge investment will compound, not depreciate.'
+          )
+        ])
+      ])
+    ])
+  ]);
+}
+
+// Main App Component
+export function App() {
+  const [currentRoute, setCurrentRoute] = useState('/');
+
+  useEffect(() => {
+    router.onRoute((route) => {
+      setCurrentRoute(route);
+    });
+  }, []);
+
+  const renderPage = () => {
+    switch(currentRoute) {
+      case '/':
+        return HomePage();
+      case '/playground':
+        return PlaygroundPage();
+      case '/about':
+        return AboutPage();
+      default:
+        return NotFoundPage();
+    }
+  };
+
+  return h('div', { className: 'app' }, [
+    Navigation(),
+    renderPage()
+  ]);
+}
+
+// Home Page Component
+function HomePage() {
+  return h('div', { className: 'font-body text-stone-800 bg-stone-50 antialiased' }, [
+    HeroSection(),
+    PhilosophySection(),
+    FeaturesSection(),
+    CodeExamplesSection(),
+    ApiDocumentationSection(),
+    FileExtensionsSection(),
+    GettingStartedSection(),
+    Footer()
+  ]);
+}
+
+// Features Section Component
+function FeaturesSection() {
+  const features = [
+    {
+      icon: "⚡",
+      title: "Lightning Fast",
+      description: "Tiny bundle size (2KB gzipped) with zero dependencies. Your apps load instantly."
+    },
+    {
+      icon: "🎯",
+      title: "Laser Focused",
+      description: "Does one thing perfectly: building reactive UIs. No bloat, no confusion."
+    },
+    {
+      icon: "🏗️",
+      title: "Future Proof",
+      description: "Built on web standards that won't change. Your investment is protected."
+    },
+    {
+      icon: "🧘",
+      title: "Developer Peace",
+      description: "Simple mental model. Learn once, use forever. No constant relearning."
+    }
+  ];
+
+  return h('section', { id: 'features', className: 'features-section' }, [
+    h('div', { className: 'container' }, [
+      h('h2', { className: 'section-title' }, '✨ Why Choose Skara.js?'),
+      h('div', { className: 'features-grid' }, 
+        features.map(feature =>
+          h('div', { className: 'feature-card' }, [
+            h('div', { className: 'feature-icon' }, feature.icon),
+            h('h3', { className: 'feature-title' }, feature.title),
+            h('p', { className: 'feature-description' }, feature.description)
+          ])
+        )
+      )
+    ])
+  ]);
+}
+
+// Code Examples Section
+function CodeExamplesSection() {
+  return h('section', { id: 'examples', className: 'examples-section' }, [
+    h('div', { className: 'container' }, [
+      h('h2', { className: 'section-title' }, '📝 Code Examples'),
+      h('div', { className: 'examples-grid' }, [
+        h('div', { className: 'example-card' }, [
+          h('h3', { className: 'example-title' }, 'Counter App'),
+          h('pre', { className: 'code-block' }, `import { h, useState } from 'skara-js';
+
+export function Counter() {
+  const [count, setCount] = useState(0);
+  
+  return h('div', {}, [
+    h('p', {}, \`Count: \${count}\`),
+    h('button', { 
+      onClick: () => setCount(count + 1) 
+    }, 'Increment')
+  ]);
+}`)
+        ])
+      ])
+    ])
+  ]);
+}
+
+// API Documentation Section
+function ApiDocumentationSection() {
+  return h('section', { id: 'api', className: 'api-section' }, [
+    h('div', { className: 'container' }, [
+      h('h2', { className: 'section-title' }, '📚 API Documentation'),
+      h('div', { className: 'api-grid' }, [
+        h('div', { className: 'api-card' }, [
+          h('h3', { className: 'api-title' }, 'Core Functions'),
+          h('ul', { className: 'api-list' }, [
+            h('li', {}, 'h(tag, props, children) - Create elements'),
+            h('li', {}, 'useState(initial) - Reactive state'),
+            h('li', {}, 'useEffect(fn, deps) - Side effects'),
+            h('li', {}, 'createState(initial) - Global state')
+          ])
+        ])
+      ])
+    ])
+  ]);
+}
+
+// File Extensions Section
+function FileExtensionsSection() {
+  return h('section', { id: 'docs', className: 'file-extensions-section' }, [
+    h('div', { className: 'container' }, [
+      h('h2', { className: 'section-title' }, '📁 File Extensions'),
+      h('div', { className: 'extensions-grid' }, [
+        h('div', { className: 'extension-card' }, [
+          h('h3', { className: 'extension-title' }, '.ssx - Skara Components'),
+          h('p', { className: 'extension-description' }, 'JavaScript files with Skara.js component logic')
+        ]),
+        h('div', { className: 'extension-card' }, [
+          h('h3', { className: 'extension-title' }, '.ss - Skara Styles'),
+          h('p', { className: 'extension-description' }, 'CSS files with Skara.js styling')
+        ])
+      ])
+    ])
+  ]);
+}
+
+// Getting Started Section
+function GettingStartedSection() {
+  return h('section', { id: 'getting-started', className: 'getting-started-section' }, [
+    h('div', { className: 'container' }, [
+      h('h2', { className: 'section-title' }, '🚀 Getting Started'),
+      h('div', { className: 'getting-started-content' }, [
+        h('ol', { className: 'steps-list' }, [
+          h('li', {}, 'npm install skara-js'),
+          h('li', {}, 'Create your first .ssx component'),
+          h('li', {}, 'Run skara-dev to start developing'),
+          h('li', {}, 'Build with skara build for production')
+        ])
+      ])
+    ])
+  ]);
+}
+
+// Footer Component
+function Footer() {
+  return h('footer', { className: 'footer' }, [
+    h('div', { className: 'container' }, [
+      h('p', { className: 'footer-text' }, 
+        '© 2024 Skara.js - Inspired by the timeless stones of Skara Brae 🏛️'
+      )
+    ])
+  ]);
+}
+
+// Placeholder pages
+function PlaygroundPage() {
+  return h('div', { className: 'page' }, [
+    h('h1', {}, 'Playground - Coming Soon'),
+    h('p', {}, 'Interactive Skara.js playground will be here!')
+  ]);
+}
+
+function AboutPage() {
+  return h('div', { className: 'page' }, [
+    h('h1', {}, 'About Skara.js'),
+    h('p', {}, 'Learn more about the philosophy behind Skara.js')
+  ]);
+}
+
+function NotFoundPage() {
+  return h('div', { className: 'page' }, [
+    h('h1', {}, '404 - Page Not Found'),
+    h('p', {}, 'The page you are looking for does not exist.')
+  ]);
+}

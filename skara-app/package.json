@@ -1,0 +1,18 @@
+{
+  "name": "skara-js-website",
+  "version": "13.0.0",
+  "description": "The official Skara.js website built with Skara.js itself",
+  "main": "app.ssx",
+  "scripts": {
+    "dev": "skara-dev --port 3000",
+    "build": "skara build",
+    "start": "skara serve"
+  },
+  "keywords": ["skara-js", "framework", "frontend", "ancient", "modern"],
+  "author": "Skara.js Team",
+  "license": "MIT",
+  "dependencies": {
+    "skara-js": "^13.0.0",
+    "skara-dev-server": "^13.0.0"
+  }
+}
