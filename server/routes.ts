@@ -100,7 +100,7 @@ async function setupPlaygroundRoutes(app: Express) {
 
       const result = await callPython("create", [projectName, JSON.stringify(files)]);
       res.json(result);
-    } catch (error) {
+    } catch (error: any) {
       console.error("Error creating playground project:", error);
       res.status(500).json({ success: false, error: error.message });
     }
@@ -114,7 +114,7 @@ async function setupPlaygroundRoutes(app: Express) {
 
       const result = await callPython("update", [projectName, filename, content]);
       res.json(result);
-    } catch (error) {
+    } catch (error: any) {
       console.error("Error updating file:", error);
       res.status(500).json({ success: false, error: error.message });
     }
@@ -154,10 +154,48 @@ async function setupPlaygroundRoutes(app: Express) {
       }
       
       // Proxy to the skara-dev server
-      res.redirect(`http://localhost:${skaraServerPort}`);
+      const fetch = (await import('node-fetch')).default;
+      try {
+        const response = await fetch(`http://localhost:${skaraServerPort}`);
+        const html = await response.text();
+        res.send(html);
+      } catch (proxyError) {
+        console.error("Proxy error:", proxyError);
+        res.status(500).send("Error connecting to skara.js app");
+      }
     } catch (error: any) {
       console.error("Error starting skara-dev:", error);
       res.status(500).send("Error loading skara.js app");
+    }
+  });
+
+  // Proxy static assets for skara app
+  app.get("/skara/*", async (req, res) => {
+    try {
+      if (!skaraServerPort) {
+        return res.status(404).send("Skara server not running");
+      }
+      
+      const path = req.path.replace("/skara", "");
+      const fetch = (await import('node-fetch')).default;
+      try {
+        const response = await fetch(`http://localhost:${skaraServerPort}${path}`);
+        
+        // Set appropriate content type
+        const contentType = response.headers.get('content-type');
+        if (contentType) {
+          res.set('Content-Type', contentType);
+        }
+        
+        const content = await response.buffer();
+        res.send(content);
+      } catch (proxyError) {
+        console.error("Proxy error:", proxyError);
+        res.status(404).send("Not found");
+      }
+    } catch (error: any) {
+      console.error("Error proxying skara asset:", error);
+      res.status(500).send("Error loading asset");
     }
   });
 }
