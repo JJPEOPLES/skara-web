@@ -39,29 +39,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Start skara-dev server for the skara.js website
-  let skaraServerPort: number | null = null;
-  
-  app.get("/skara", async (req, res) => {
-    try {
-      // Start skara-dev server if not running
-      if (!skaraServerPort) {
-        const result = await callPython("start", ["skara-app"]);
-        if (result.success) {
-          skaraServerPort = result.port;
-        } else {
-          return res.status(500).send("Failed to start skara-dev server");
-        }
-      }
-      
-      // Proxy to the skara-dev server
-      res.redirect(`http://localhost:${skaraServerPort}`);
-    } catch (error: any) {
-      console.error("Error starting skara-dev:", error);
-      res.status(500).send("Error loading skara.js app");
-    }
-  });
-
   // Setup playground after server starts
   setupPlaygroundRoutes(app);
 
@@ -155,9 +132,32 @@ async function setupPlaygroundRoutes(app: Express) {
       } else {
         res.status(500).json(result);
       }
-    } catch (error) {
+    } catch (error: any) {
       console.error("Error starting skara-dev:", error);
       res.status(500).json({ success: false, error: error.message });
+    }
+  });
+
+  // Start skara-dev server for the skara.js website
+  let skaraServerPort: number | null = null;
+  
+  app.get("/skara", async (req, res) => {
+    try {
+      // Start skara-dev server if not running
+      if (!skaraServerPort) {
+        const result = await callPython("start", ["skara-app"]);
+        if (result.success) {
+          skaraServerPort = result.port;
+        } else {
+          return res.status(500).send("Failed to start skara-dev server");
+        }
+      }
+      
+      // Proxy to the skara-dev server
+      res.redirect(`http://localhost:${skaraServerPort}`);
+    } catch (error: any) {
+      console.error("Error starting skara-dev:", error);
+      res.status(500).send("Error loading skara.js app");
     }
   });
 }
