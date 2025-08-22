@@ -94,7 +94,7 @@ def start_skara_server(project_name):
         with open(index_path, 'w') as f:
             f.write(html_content)
         
-        print(f"Starting mock skara-dev server on port {port}...")
+        # Starting mock skara-dev server on port {port}
         
         # Start a simple Python HTTP server
         process = subprocess.Popen(
