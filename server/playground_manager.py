@@ -8,8 +8,11 @@ import time
 import socket
 from pathlib import Path
 
-def find_free_port(start_port=3001):
-    """Find a free port starting from start_port"""
+def find_free_port(start_port=3001, fixed_port=None):
+    """Find a free port starting from start_port or use fixed_port"""
+    if fixed_port:
+        return fixed_port
+    
     port = start_port
     while port < 65535:
         with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
@@ -85,8 +88,11 @@ def start_skara_server(project_name):
         if not project_dir.exists():
             return {"success": False, "error": "Project not found"}
         
-        # Find available port
-        port = find_free_port()
+        # Use specific port for skara-app
+        if project_name == "skara-app":
+            port = 29075
+        else:
+            port = find_free_port()
         
         # Create a simple HTML file that loads the skara-js app
         html_content = create_skara_html(project_dir)
