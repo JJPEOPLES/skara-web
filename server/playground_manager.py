@@ -239,7 +239,7 @@ def transform_ssx_to_js(ssx_content):
     """
 
 def main():
-    """Main CLI interface"""
+    """Main CLI interface - test edit"""
     if len(sys.argv) < 2:
         print(json.dumps({"success": False, "error": "No command specified"}))
         sys.exit(1)
